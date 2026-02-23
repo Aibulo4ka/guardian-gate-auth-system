@@ -35,12 +35,13 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'guardian_gate.cors_middleware.CorsMiddleware',  # CORS для тестирования
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # 'django.middleware.csrf.CsrfViewMiddleware',  # отключаем для API
+    'django.contrib.auth.middleware.AuthenticationMiddleware',  # для admin панели
+    # 'authentication.middleware.JWTAuthenticationMiddleware',  # не нужен - используем DRF authentication
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'authentication.middleware.JWTAuthenticationMiddleware',  # наш кастомный middleware
 ]
 
 ROOT_URLCONF = 'guardian_gate.urls'
@@ -73,6 +74,9 @@ DATABASES = {
         'PASSWORD': os.getenv('DB_PASSWORD', 'postgres'),
         'HOST': os.getenv('DB_HOST', 'localhost'),
         'PORT': os.getenv('DB_PORT', '5432'),
+        'OPTIONS': {
+            'client_encoding': 'UTF8',
+        },
     }
 }
 
@@ -116,10 +120,17 @@ JWT_ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv('JWT_ACCESS_TOKEN_EXPIRE_MINUTES
 
 # Django REST Framework
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': [],  # отключаем стандартную аутентификацию DRF
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'authentication.authentication.JWTAuthentication',  # наш кастомный JWT authentication
+    ],
     'DEFAULT_PERMISSION_CLASSES': [],  # будем использовать свою систему
     'UNAUTHENTICATED_USER': None,  # для анонимных пользователей возвращаем None
 }
 
 # Кастомная модель пользователя
 AUTH_USER_MODEL = 'authentication.User'
+
+# CSRF - отключаем для API эндпоинтов (stateless JWT)
+CSRF_TRUSTED_ORIGINS = ['http://127.0.0.1:8000', 'http://localhost:8000']
+CSRF_COOKIE_SECURE = False
+SESSION_COOKIE_SECURE = False

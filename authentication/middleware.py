@@ -24,17 +24,13 @@ class JWTAuthenticationMiddleware:
             user = get_user_from_token(token)
 
             if user:
-                # Устанавливаем пользователя в request
+                # Устанавливаем пользователя в request (перезаписываем Django's значение)
                 request.user = user
                 request.auth_token = token
             else:
                 # Токен невалиден или пользователь не найден
                 request.user = None
                 request.auth_token = None
-        else:
-            # Токен не предоставлен
-            request.user = None
-            request.auth_token = None
 
         response = self.get_response(request)
         return response

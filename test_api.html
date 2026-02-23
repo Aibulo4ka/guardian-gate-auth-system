@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardian Gate - Тестирование API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .test-group {
+            margin-bottom: 20px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .response {
+            margin-top: 10px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            border-left: 4px solid #28a745;
+        }
+        .error {
+            border-left: 4px solid #dc3545;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+        .token-display {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+        .info {
+            background: #d1ecf1;
+            border-left: 4px solid #0c5460;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status-200 { background: #28a745; color: white; }
+        .status-201 { background: #28a745; color: white; }
+        .status-401 { background: #ffc107; color: #333; }
+        .status-403 { background: #dc3545; color: white; }
+        .status-404 { background: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Guardian Gate</h1>
+        <p class="subtitle">Тестирование системы аутентификации и авторизации</p>
+
+        <div class="info">
+            <strong>📝 Тестовые учетные записи:</strong><br>
+            • <strong>Админ:</strong> admin@example.com / admin123 (полный доступ)<br>
+            • <strong>Менеджер:</strong> manager@example.com / manager123 (товары и заказы)<br>
+            • <strong>Пользователь:</strong> user@example.com / user123 (чтение товаров, свои заказы)
+        </div>
+
+        <div class="token-display" id="tokenDisplay" style="display:none;">
+            <strong>🔑 Текущий токен:</strong> <span id="currentToken"></span>
+        </div>
+
+        <!-- Публичные эндпоинты -->
+        <div class="section">
+            <h2>🌐 Публичные эндпоинты</h2>
+
+            <div class="test-group">
+                <h3>1. Регистрация нового пользователя</h3>
+                <button onclick="testRegister()">📝 Зарегистрировать тестового пользователя</button>
+                <div id="register-response" class="response" style="display:none;"></div>
+            </div>
+
+            <div class="test-group">
+                <h3>2. Вход в систему</h3>
+                <button onclick="testLogin('admin@example.com', 'admin123')">🔐 Войти как Админ</button>
+                <button onclick="testLogin('manager@example.com', 'manager123')">🔐 Войти как Менеджер</button>
+                <button onclick="testLogin('user@example.com', 'user123')">🔐 Войти как Пользователь</button>
+                <div id="login-response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Эндпоинты с аутентификацией -->
+        <div class="section">
+            <h2>🔒 Эндпоинты с аутентификацией</h2>
+
+            <div class="test-group">
+                <h3>3. Получить профиль</h3>
+                <button onclick="testProfile()">👤 Получить мой профиль</button>
+                <div id="profile-response" class="response" style="display:none;"></div>
+            </div>
+
+            <div class="test-group">
+                <h3>4. Обновить профиль</h3>
+                <button onclick="testUpdateProfile()">✏️ Обновить имя</button>
+                <div id="update-response" class="response" style="display:none;"></div>
+            </div>
+
+            <div class="test-group">
+                <h3>5. Выход из системы</h3>
+                <button onclick="testLogout()">🚪 Выйти</button>
+                <div id="logout-response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Mock эндпоинты -->
+        <div class="section">
+            <h2>🎭 Mock эндпоинты (демонстрация прав)</h2>
+
+            <div class="test-group">
+                <h3>6. Получить список товаров</h3>
+                <button onclick="testGetProducts()">📦 Получить товары</button>
+                <div id="products-response" class="response" style="display:none;"></div>
+            </div>
+
+            <div class="test-group">
+                <h3>7. Создать товар</h3>
+                <button onclick="testCreateProduct()">➕ Создать товар</button>
+                <div id="create-product-response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Админские эндпоинты -->
+        <div class="section">
+            <h2>👑 Админские эндпоинты (требуют роль admin)</h2>
+
+            <div class="test-group">
+                <h3>8. Получить список ролей</h3>
+                <button onclick="testGetRoles()">🎭 Получить роли</button>
+                <div id="roles-response" class="response" style="display:none;"></div>
+            </div>
+
+            <div class="test-group">
+                <h3>9. Получить правила доступа</h3>
+                <button onclick="testGetAccessRules()">🔐 Получить правила доступа</button>
+                <div id="access-rules-response" class="response" style="display:none;"></div>
+            </div>
+
+            <div class="test-group">
+                <h3>10. Получить бизнес-элементы</h3>
+                <button onclick="testGetBusinessElements()">📋 Получить бизнес-элементы</button>
+                <div id="business-elements-response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api/auth';
+        let currentToken = null;
+
+        function updateTokenDisplay(token) {
+            currentToken = token;
+            if (token) {
+                document.getElementById('tokenDisplay').style.display = 'block';
+                document.getElementById('currentToken').textContent = token.substring(0, 50) + '...';
+            } else {
+                document.getElementById('tokenDisplay').style.display = 'none';
+            }
+        }
+
+        function displayResponse(elementId, data, status) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'response ' + (status >= 200 && status < 300 ? 'success' : 'error');
+
+            const statusBadge = `<span class="status status-${status}">HTTP ${status}</span>`;
+            element.innerHTML = statusBadge + '\n\n' + JSON.stringify(data, null, 2);
+        }
+
+        async function makeRequest(url, method = 'GET', body = null, useAuth = false) {
+            const headers = {
+                'Content-Type': 'application/json',
+            };
+
+            if (useAuth && currentToken) {
+                headers['Authorization'] = `Bearer ${currentToken}`;
+            }
+
+            const options = {
+                method,
+                headers,
+            };
+
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            try {
+                const response = await fetch(url, options);
+                const data = await response.json();
+                return { data, status: response.status };
+            } catch (error) {
+                return { data: { error: error.message }, status: 0 };
+            }
+        }
+
+        async function testRegister() {
+            const data = {
+                email: `test${Date.now()}@example.com`,
+                password: 'test123',
+                password_confirm: 'test123',
+                first_name: 'Тест',
+                last_name: 'Тестов',
+                middle_name: 'Тестович'
+            };
+            const { data: response, status } = await makeRequest(`${API_BASE}/register/`, 'POST', data);
+            displayResponse('register-response', response, status);
+            if (response.token) {
+                updateTokenDisplay(response.token);
+            }
+        }
+
+        async function testLogin(email, password) {
+            const { data: response, status } = await makeRequest(`${API_BASE}/login/`, 'POST', { email, password });
+            displayResponse('login-response', response, status);
+            if (response.token) {
+                updateTokenDisplay(response.token);
+            }
+        }
+
+        async function testProfile() {
+            const { data, status } = await makeRequest(`${API_BASE}/profile/`, 'GET', null, true);
+            displayResponse('profile-response', data, status);
+        }
+
+        async function testUpdateProfile() {
+            const data = {
+                first_name: 'Обновленное',
+                last_name: 'Имя'
+            };
+            const { data: response, status } = await makeRequest(`${API_BASE}/profile/update/`, 'PUT', data, true);
+            displayResponse('update-response', response, status);
+        }
+
+        async function testLogout() {
+            const { data, status } = await makeRequest(`${API_BASE}/logout/`, 'POST', null, true);
+            displayResponse('logout-response', data, status);
+            if (status === 200) {
+                updateTokenDisplay(null);
+            }
+        }
+
+        async function testGetProducts() {
+            const { data, status } = await makeRequest(`${API_BASE}/mock/products/`, 'GET', null, true);
+            displayResponse('products-response', data, status);
+        }
+
+        async function testCreateProduct() {
+            const data = {
+                name: 'Тестовый товар',
+                price: 9999
+            };
+            const { data: response, status } = await makeRequest(`${API_BASE}/mock/products/create/`, 'POST', data, true);
+            displayResponse('create-product-response', response, status);
+        }
+
+        async function testGetRoles() {
+            const { data, status } = await makeRequest(`${API_BASE}/admin/roles/`, 'GET', null, true);
+            displayResponse('roles-response', data, status);
+        }
+
+        async function testGetAccessRules() {
+            const { data, status } = await makeRequest(`${API_BASE}/admin/access-rules/`, 'GET', null, true);
+            displayResponse('access-rules-response', data, status);
+        }
+
+        async function testGetBusinessElements() {
+            const { data, status } = await makeRequest(`${API_BASE}/admin/business-elements/`, 'GET', null, true);
+            displayResponse('business-elements-response', data, status);
+        }
+    </script>
+</body>
+</html>
